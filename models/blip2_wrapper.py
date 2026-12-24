@@ -82,11 +82,20 @@ class BLIP2Model(BaseModel):
                     return_tensors="pt"
                 ).to(self.model.device, torch.float16)
                 
+                # Newer processors prepend visual tokens to the language input.
+                # Preserve the legacy total limit whenever it leaves room to decode.
+                input_ids = inputs.get("input_ids")
+                limit = {"max_length": max_length}
+                prefix = (input_ids.shape[-1] if input_ids is not None
+                          else self.model.config.num_query_tokens + 1)
+                if prefix >= max_length:
+                    limit = {"max_new_tokens": max_length}
+
                 # Generate caption
                 with torch.no_grad():
                     generated_ids = self.model.generate(
                         **inputs,
-                        max_length=max_length,
+                        **limit,
                         num_beams=self.num_beams,
                         early_stopping=True,
                         do_sample=False  # Deterministic for reproducibility
@@ -98,7 +107,7 @@ class BLIP2Model(BaseModel):
                     skip_special_tokens=True
                 )[0].strip()
                 
-                self.logger.info(f"Generated caption: '{caption}'")
+                self.logger.info("Caption generated")
                 return caption
                 
         except RuntimeError as e:

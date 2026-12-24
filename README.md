@@ -9,7 +9,7 @@
 [![Transformers](https://img.shields.io/badge/Hugging%20Face-BLIP--2%20%7C%20CLIP%20%7C%20MusicGen-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](#-license--model-notice)
 
 > **Convert images into music that matches their content and mood.**  
 > Semantic Sonifier chains three pretrained AI models to let you *hear* what an image feels like.
@@ -17,6 +17,32 @@
 </div>
 
 ---
+
+## Two ways to explore an image
+
+An image caption can describe rain without explaining whether the scene feels restful or bleak. Semantic Sonifier keeps that distinction visible.
+
+- **Legacy** is the default. The original caption, CLIP mood scores and mapping rules drive the existing MusicGen workflow without any LLM key.
+- **Intelligent** adds a separate text analysis view. Compare rule-based cues, a validated interpretation and a retrieval-assisted result. Review evidence, tool calls, revisions, elapsed time and reported tokens. When a provider fails, the original visual evidence stays available.
+
+```mermaid
+flowchart LR
+  Image --> Vision[BLIP-2 and CLIP]
+  Vision --> Rules[Existing rules]
+  Rules --> MusicGen
+  Vision --> Context
+  Preferences --> Context
+  Context --> Planner[Optional tool selection]
+  Planner --> Knowledge[Local FAISS]
+  Knowledge --> Director[Gemini or Ollama]
+  Context --> Director
+  Director --> Validation
+  Validation --> Score
+  Score -->|bounded feedback| Director
+  Score --> Dashboard
+```
+
+The engineering work here covers integration, [prompt and context design](docs/PROMPT_ENGINEERING.md), retrieval, typed tools, memory and evaluation. All foundation models are pretrained by their respective providers.
 
 ## 📖 Overview
 
@@ -95,7 +121,7 @@ A stormy sea and a sunny picnic produce very different music, and nobody has to 
 | **CLIP** | *How well* an image matches a concept like "serene" | Write a description |
 | **MusicGen** | How to compose music | Understand anything but text |
 
-There is also no large dataset of images paired with fitting music, so chaining pretrained models avoids needing one. Text is the bridge between the vision models and the music model.
+Chaining pretrained models avoids requiring paired training data here. Text is the bridge between the vision models and the music model.
 
 ---
 
@@ -137,38 +163,19 @@ CLIP compares the image with each of these 16 mood words, applies a softmax to g
 
 ---
 
-## 🏗️ Project Structure
+## Project structure
 
-```
-semantic-sonifier/
-├── demo.py                    # Command-line demo
-├── start_api.py               # Starts the FastAPI server (port 8000)
-├── start_web.py               # Starts the Streamlit UI (port 8501)
-├── config_cpu.yaml            # CPU-friendly settings
-├── requirements.txt           # Python dependencies
-├── setup.py
-│
-└── src/
-    ├── models/
-    │   ├── base.py                 # Abstract base class for models
-    │   ├── blip2_wrapper.py        # BLIP-2 image captioning
-    │   ├── clip_mood_analyzer.py   # CLIP zero-shot mood detection
-    │   ├── music_generator.py      # MusicGen wrapper
-    │   └── sonifier.py             # Pipeline orchestrator and prompt builder
-    │
-    ├── api/
-    │   └── app.py                  # FastAPI backend
-    │
-    ├── web/
-    │   └── app.py                  # Streamlit frontend
-    │
-    ├── utils/
-    │   ├── config.py               # Model, audio and mood settings
-    │   ├── device_manager.py       # CPU / GPU selection
-    │   └── logging.py              # Structured logging and timing
-    │
-    └── evaluation/                 # Placeholder for evaluation metrics
-```
+| Directory | Responsibility |
+| --- | --- |
+| models/ | Existing BLIP-2, CLIP, MusicGen wrappers and SemanticSonifier |
+| api/ and web/ | FastAPI services and Streamlit views |
+| utils/ | YAML configuration, device selection and rotating logs |
+| src/llm/ | SDK adapters, prompts, budgets, settings and strict scene schema |
+| src/agents/ | Bounded tool selection, retries, repair, scoring and refinement |
+| src/rag/ and src/memory/ | Local reference retrieval and expiring sessions |
+| evaluation/ and tests/ | Benchmark, synthetic inputs, human rating form and offline tests |
+
+The src package bridges the original root directories so existing Python imports continue to work. See [architecture](docs/ARCHITECTURE.md) for runtime and deployment boundaries.
 
 ---
 
@@ -197,8 +204,38 @@ python -m venv .venv
 source .venv/bin/activate
 
 # 3. Install dependencies
-pip install -r requirements.txt
+python -m pip install -r requirements.txt "torch==2.9.1" "torchaudio==2.9.1" "transformers<5" "numpy<2" pyyaml
 ```
+
+### Hosted validation
+
+See the [live checks and limitations](docs/LIVE_VALIDATION.md). The Intelligent dashboard also accepts a caption and precomputed mood scores without loading the vision models. A caption-only run does not establish image inference quality.
+
+### Optional intelligent mode
+
+Use a separate Python 3.10 environment for this configuration. Install the original requirements first with compatible ranges, then install the optional web and SDK versions. Keep the legacy environment unchanged. The two FastAPI pins cannot be resolved in a single pip invocation.
+
+```powershell
+python -m pip install -r requirements.txt "torch==2.9.1" "torchaudio==2.9.1" "transformers>=4.48,<5" "numpy>=1.25,<2" "pydantic>=2.10,<3" pyyaml
+python -m pip install -r requirements-llm.txt -r requirements-rag.txt
+python -m pip check
+$env:LLM_ENABLED="true"
+$env:LLM_PROVIDER="ollama"
+$env:OLLAMA_MODEL=Read-Host "Installed local Ollama model tag"
+$env:AGENT_ENABLED="true"
+$env:EVALUATION_ENABLED="true"
+$env:REFINEMENT_ENABLED="true"
+$env:MEMORY_ENABLED="true"
+$env:RAG_ENABLED="true"
+python -m src.rag.index
+python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000
+```
+
+Start Ollama with a local model that supports structured output. The index command downloads the embedding model on first use unless it is already cached. For a lighter setup omit requirements-rag.txt, leave RAG disabled and skip the index command. Start `python start_web.py` in a second activated terminal. Select Intelligent and the configured provider.
+
+For Gemini set LLM_PROVIDER=gemini, LLM_MODEL and GEMINI_API_KEY on the server. Only set ALLOW_EXTERNAL_CONTEXT=true after reviewing [data sharing](docs/ARCHITECTURE.md). Captions, preferences, references and summaries can contain private information. The LLM receives text only. For local configuration copy [.env.example](.env.example) to .env and set SONIFIER_LOAD_ENV=true in the environment. Shell values take precedence. Keep secrets out of source control.
+
+The [v2 API](docs/API.md) supports image analysis, supplied captions, follow-ups, evaluation and preference management. Sessions use a random key and expire in process memory. The dashboard never needs the provider key.
 
 ### Quick Start
 
@@ -251,7 +288,7 @@ curl -X POST "http://localhost:8000/process?duration=10" -F "image=@photo.jpg"
 
 ## ⚙️ Configuration
 
-Defaults live in `src/utils/config.py`:
+Defaults live in `utils/config.py`:
 
 ```python
 class ModelConfig:
@@ -269,7 +306,7 @@ class AudioConfig:
     output_format:    "wav"
 ```
 
-For machines without a GPU, `config_cpu.yaml` sets the CPU device, float32 and shorter clips:
+The example `config_cpu.yaml` describes CPU settings. The launchers do not apply it automatically and the original BLIP wrapper still requests float16.
 
 ```yaml
 models:
@@ -313,15 +350,9 @@ These show the *kind* of prompt the system builds. The exact wording depends on 
 
 ---
 
-## 📊 Evaluation
+## Evaluation
 
-Judging whether music "fits" an image is subjective, and no standard benchmark exists. So far the system has been tested **informally** on a range of images, by listening to the output and checking that the detected mood and the music matched. There are **no formal metrics yet**.
-
-Planned evaluation:
-
-- A listener study where people rate image-music match on a 1 to 5 scale
-- A matching test: can listeners pick the right image for a given clip?
-- **CLAP score** (audio-text similarity) to compare generated clips with their prompts automatically
+Run `python -m src.evaluation.benchmark` for a reproducible rule-only baseline on 30 synthetic inputs. [Evaluation](docs/EVALUATION.md) describes the six strategies, metrics and human annotation format. The [offline run](docs/benchmarks/offline/summary.md) measured only the rule path on supplied text. See [hosted validation](docs/LIVE_VALIDATION.md) for live comparisons. Independent human ratings remain pending. [Implementation report](docs/IMPLEMENTATION_REPORT.md) records what was tested.
 
 ---
 
@@ -342,19 +373,14 @@ Planned evaluation:
 
 ---
 
-## 🧪 Testing
-
-The repository includes test scripts for the individual parts:
+## Testing
 
 ```bash
-# Run everything pytest can discover
-pytest -v
-
-# Or run individual scripts
-python test_individual_models.py     # BLIP-2, CLIP and MusicGen separately
-python test_complete_system.py       # Full image → music pipeline
-python test_config.py                # Configuration loading
+python -m pip install -r requirements-dev.txt
+python -m pytest -s -q tests
 ```
+
+The offline suite intercepts SDK HTTP calls. FAISS and Streamlit checks skip if their optional libraries are unavailable. The original root test scripts may download models, write files or catch errors internally. Run them in a disposable working directory and inspect their output.
 
 ---
 
@@ -384,6 +410,9 @@ python test_config.py                # Configuration loading
 
 ## 🗺️ Roadmap
 
+- [ ] Validate provider behavior on a held-out, independently annotated dataset
+- [ ] Profile CPU and GPU memory during real inference and add multi-worker session storage
+
 - [ ] Fix the repeated mood phrase in the final prompt
 - [ ] Use descriptive phrases for CLIP mood tags
 - [ ] Implement evaluation (CLAP score and a listener study)
@@ -411,7 +440,7 @@ Please follow [PEP 8](https://peps.python.org/pep-0008/) and update this README 
 
 ## 📄 License & Model Notice
 
-Released under the MIT License (see `LICENSE`).
+The original project declares the MIT License. This checkout does not include a standalone LICENSE file.
 
 BLIP-2, CLIP and MusicGen each have their own licenses. To my knowledge, MusicGen's released weights are for non-commercial use, so check each model card on Hugging Face before using this project commercially.
 

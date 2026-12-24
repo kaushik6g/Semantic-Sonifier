@@ -79,7 +79,7 @@ class SonifierWebApp:
                 response = requests.post(
                     f"{self.api_base}/process",
                     files=files,
-                    data=data
+                    params=data
                 )
                 
                 if response.status_code == 200:
@@ -139,6 +139,14 @@ class SonifierWebApp:
     def run(self):
         self.render_header()
         
+        mode = st.radio("Mode", ["Legacy", "Intelligent"], horizontal=True)
+        if mode == "Intelligent":
+            if __package__:
+                from .dashboard import dashboard
+            else:
+                from dashboard import dashboard
+            dashboard(self.api_base)
+            return
         uploaded_file, duration = self.render_upload_section()
         
         if uploaded_file and not st.session_state.processing:

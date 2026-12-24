@@ -5,13 +5,14 @@ FastAPI Backend for Semantic Sonifier Web Interface
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-import os
+from threading import Lock
+import sys
+import pydantic
 import uuid
 from pathlib import Path
 import numpy as np
 
-from src.models.sonifier import SemanticSonifier
+
 from src.utils.logging import logger, setup_logging
 
 # Setup logging
@@ -36,7 +37,9 @@ app.add_middleware(
 UPLOAD_DIR = Path("uploads")
 OUTPUT_DIR = Path("outputs/web_audio")
 UPLOAD_DIR.mkdir(exist_ok=True)
-OUTPUT_DIR.mkdir(exist_ok=True)
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+vision_lock = Lock()
 
 class SonifierService:
     def __init__(self):
@@ -44,35 +47,40 @@ class SonifierService:
     
     def get_sonifier(self):
         if self.sonifier is None:
+            from src.models.sonifier import SemanticSonifier
             self.sonifier = SemanticSonifier()
             self.sonifier.initialize()
         return self.sonifier
     
     async def process_image(self, image_file: UploadFile, duration: int = 10):
+        image_path = None
         try:
             # Generate unique filename
             file_id = str(uuid.uuid4())
-            image_path = UPLOAD_DIR / f"{file_id}_{image_file.filename}"
+            image_path = UPLOAD_DIR / f"{file_id}.img"
             audio_path = OUTPUT_DIR / f"{file_id}_generated.wav"
             
             # Save uploaded file
             with open(image_path, "wb") as buffer:
-                content = await image_file.read()
+                content = await image_file.read(32 * 1024 * 1024 + 1)
+                if len(content) > 32 * 1024 * 1024:
+                    raise HTTPException(413, "Maximum upload is 32 MiB")
                 buffer.write(content)
             
-            logger.info(f"Processing image: {image_file.filename}")
+            logger.info("Processing image")
             
             # Process with semantic sonifier
-            sonifier = self.get_sonifier()
-            result = sonifier.process_image(str(image_path), duration)
+            from starlette.concurrency import run_in_threadpool
+            def process():
+                with vision_lock:
+                    return self.get_sonifier().process_image(str(image_path), duration)
+            result = await run_in_threadpool(process)
             
             # Save audio file
             import scipy.io.wavfile as wavfile
             audio_normalized = result['audio_array'] / np.max(np.abs(result['audio_array']))
             wavfile.write(audio_path, result['sample_rate'], audio_normalized)
             
-            # Cleanup uploaded image
-            image_path.unlink()
             
             return {
                 "success": True,
@@ -84,9 +92,15 @@ class SonifierService:
                 "file_id": file_id
             }
             
-        except Exception as e:
-            logger.error(f"Processing failed: {e}")
-            raise HTTPException(status_code=500, detail=f"Processing failed: {str(e)}")
+        except HTTPException:
+            raise
+        except Exception as exc:
+            logger.error("Processing failed (%s)", type(exc).__name__)
+            raise HTTPException(status_code=500, detail="Processing failed") from None
+        finally:
+            if image_path:
+                image_path.unlink(missing_ok=True)
+            await image_file.close()
 
 # Global service instance
 sonifier_service = SonifierService()
@@ -134,3 +148,8 @@ async def get_audio(file_id: str):
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "service": "semantic_sonifier"}
+
+# Keep the original service usable with legacy Python and Pydantic installs.
+if sys.version_info >= (3, 10) and tuple(map(int, pydantic.VERSION.split(".")[:2])) >= (2, 10):
+    from src.api.v2 import router
+    app.include_router(router)

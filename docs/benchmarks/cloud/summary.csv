@@ -1,0 +1,13 @@
+run,strategy,n,median_ms,p95_ms,mean_score,attempts,successful,first_valid_count,fallback_count
+initial,legacy,30,0.29,0.61,,0,0,,0
+initial,zero,30,1747.47,1944.99,0.7322,30,0,30,0
+initial,few,30,1756.72,2143.03,0.6981,30,0,30,0
+initial,context,30,1789.58,2074.22,0.7073,30,0,30,0
+initial,rag,30,1895.72,2364.14,0.6799,29,0,30,0
+initial,refined,30,4653.73,5630.38,0.6776,29,0,30,0
+revised,legacy,30,0.30,0.71,,0,0,,0
+revised,zero,30,1700.91,1907.68,0.7322,2,2,30,0
+revised,few,30,1693.36,1848.08,0.7025,4,4,30,0
+revised,context,30,1673.02,1827.69,0.7138,7,7,30,0
+revised,rag,30,1847.00,2076.58,0.6887,30,30,30,0
+revised,refined,30,4534.59,5245.74,0.6923,30,30,30,0

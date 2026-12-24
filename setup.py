@@ -9,8 +9,25 @@ setup(
     description="AI system that translates images into music by understanding both content and mood",
     author="Suryateja Metta",
     author_email="your.email@example.com",
-    packages=find_packages(where="src"),
-    package_dir={"": "src"},
+    packages=["src"]
+    + [
+        "src." + name
+        for name in find_packages("src")
+        + find_packages(
+            include=["api*", "web*", "models*", "utils*", "data*", "evaluation*"]
+        )
+    ],
+    package_data={
+        "src.rag": ["knowledge_base/*.md"],
+        "src.evaluation": ["datasets/*.json", "datasets/*.csv"],
+    },
+    package_dir={
+        "src": "src",
+        **{
+            "src." + name: name
+            for name in ("models", "utils", "web", "api", "evaluation", "data")
+        },
+    },
     install_requires=requirements,
     python_requires=">=3.8",
     classifiers=[

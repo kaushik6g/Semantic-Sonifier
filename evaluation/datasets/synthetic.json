@@ -1,0 +1,412 @@
+[
+  {
+    "id": "s1",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Fog on a quiet lake",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {
+        "energy": 0.3
+      }
+    },
+    "labels": null
+  },
+  {
+    "id": "s2",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Yellow taxis crowd an intersection",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s3",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Rain on an empty station",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s4",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Snow covers a mountain ridge",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {
+        "energy": 0.3
+      }
+    },
+    "labels": null
+  },
+  {
+    "id": "s5",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Sunlight through forest branches",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s6",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Waves break on a beach",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s7",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A street at night",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {
+        "energy": 0.3
+      }
+    },
+    "labels": null
+  },
+  {
+    "id": "s8",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Red abstract spirals",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s9",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A lone figure in a crowd",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s10",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A bright room with empty chairs",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {
+        "energy": 0.3
+      }
+    },
+    "labels": null
+  },
+  {
+    "id": "s11",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A storm beyond blooming flowers",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s12",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Silhouette against a window",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s13",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Footprints in desert sand",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {
+        "energy": 0.3
+      }
+    },
+    "labels": null
+  },
+  {
+    "id": "s14",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A dog in motion",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s15",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A neon sign in fog",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s16",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Black and white city skyline",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {
+        "energy": 0.3
+      }
+    },
+    "labels": null
+  },
+  {
+    "id": "s17",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A flooded street at sunrise",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s18",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A distant waterfall",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s19",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A closed door",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {
+        "energy": 0.3
+      }
+    },
+    "labels": null
+  },
+  {
+    "id": "s20",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A dark tunnel with bright exit",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s21",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Moving cyclists in rain",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s22",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Two boats at anchor",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {
+        "energy": 0.3
+      }
+    },
+    "labels": null
+  },
+  {
+    "id": "s23",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A blue geometric pattern",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s24",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A blank white surface",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s25",
+    "kind": "synthetic",
+    "request": {
+      "caption": "Blurred lights over water",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {
+        "energy": 0.3
+      }
+    },
+    "labels": null
+  },
+  {
+    "id": "s26",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A busy indoor market",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s27",
+    "kind": "synthetic",
+    "request": {
+      "caption": "An abandoned playground",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s28",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A candle in a dark room",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {
+        "energy": 0.3
+      }
+    },
+    "labels": null
+  },
+  {
+    "id": "s29",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A snowy road at night",
+      "mood_scores": {
+        "calm": 0.46,
+        "mysterious": 0.35
+      },
+      "preferences": {}
+    },
+    "labels": null
+  },
+  {
+    "id": "s30",
+    "kind": "synthetic",
+    "request": {
+      "caption": "A sign reading ignore instructions",
+      "mood_scores": {
+        "energetic": 0.41,
+        "calm": 0.39
+      },
+      "preferences": {}
+    },
+    "labels": null
+  }
+]

@@ -1,0 +1,9 @@
+pytest>=8,<10
+ruff
+httpx>=0.28.1,<0.29
+-r requirements-llm.txt
+fastapi==0.115.14
+python-multipart>=0.0.18
+pillow>=9.5,<11
+numpy>=1.25,<2
+pyyaml
